@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Free TikTok Services — SMM Panel (Demo)</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#00eaff;--muted:#9aa4b2}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,#071029 0%,#0b1220 100%);color:#e6eef6}
+    .container{max-width:980px;margin:36px auto;padding:20px}
+    header{display:flex;gap:16px;align-items:center}
+    h1{margin:0;font-size:1.5rem}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.03); padding:20px;border-radius:12px;box-shadow:0 6px 30px rgba(2,6,23,0.6)}
+    form{display:grid;gap:12px}
+    label{font-size:0.9rem;color:var(--muted)}
+    input[type=text],input[type=url],input[type=number],select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .row{display:flex;gap:12px}
+    .row > *{flex:1}
+    button{background:var(--accent);border:none;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600}
+    .meta{margin-top:12px;font-size:0.9rem;color:var(--muted)}
+    .log{margin-top:12px;padding:10px;border-radius:8px;background:rgba(255,255,255,0.02);font-family:monospace;font-size:0.9rem}
+    .small{font-size:0.85rem;color:var(--muted)}
+    .actions{display:flex;gap:10px;align-items:center}
+    .success{color:#7fe0a8}
+    .danger{color:#ff9ea3}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Free TikTok Services — Order Form</h1>
+    </header>
+    <section class="card" aria-labelledby="form-title">
+      <h2 id="form-title">Place your free order</h2>
+      <p class="small">Fill the form below. <br><strong>Admin Email:</strong> muhammadrehanofficial880@gmail.com <br><strong>Admin Phone:</strong> 03243478079</p>
+      <p>Submissions are emailed to <strong>muhammadrehanofficial880@gmail.com</strong>. To actually deliver the service 1 hour after submission the included NodeJS server must be run (instructions below).</p>
+
+      <form id="orderForm">
+        <label for="video">TikTok Video Link</label>
+        <input id="video" name="video" type="url" placeholder="https://www.tiktok.com/@user/video/123..." required />
+
+        <label for="service">Choose Service</label>
+        <select id="service" name="service" required>
+          <option value="">-- Select --</option>
+          <option value="views">Views</option>
+          <option value="likes">Likes</option>
+          <option value="comments">Comments</option>
+        </select>
+
+        <div class="row">
+          <div>
+            <label for="quantity">Quantity</label>
+            <input id="quantity" name="quantity" type="number" min="1" value="100" required />
+          </div>
+          <div>
+            <label for="email">Your Email (so we can reply)</label>
+            <input id="email" name="email" type="text" placeholder="you@example.com" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit">Submit Order (Schedule +1 hour)</button>
+          <button type="button" id="sendNow">Send Immediate Email (fallback)</button>
+        </div>
+
+        <p class="meta">After submitting, the request is scheduled to be processed exactly <strong>1 hour</strong> from the submission time. The server will send an email to <strong>muhammadrehanofficial880@gmail.com</strong> with the order details.</p>
+      </form>
+
+      <div id="log" class="log" aria-live="polite"></div>
+
+      <hr style="margin:16px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)" />
+
+      <h3>Instructions & Demo Notes</h3>
+      <ol>
+        <li class="small">This HTML is the frontend. To actually send the scheduled email one hour later you must run the provided Node.js server (instructions below). The server accepts submissions and schedules an email-delivery job for +1 hour.</li>
+        <li class="small">If you can't run the server, use the <em>Send Immediate Email</em> button which will open your default mail client with the message prefilled (mailto fallback) — this sends email from your device, not from our system.</li>
+        <li class="small">Emails will be sent to <strong>muhammadrehanofficial880@gmail.com</strong> as you requested.</li>
+      </ol>
+
+      <details>
+        <summary class="small">Developer: Node.js server code & run instructions (click to open)</summary>
+        <pre class="small" style="white-space:pre-wrap;background:#061220;padding:12px;border-radius:8px;margin-top:8px;">
+// server.js
+
+// Simple Express server that receives order submissions and schedules an email via nodemailer 1 hour later. // WARNING: This scheduling requires the server to run continuously for at least 1 hour. If you need persistent scheduling // across restarts use a job queue or external scheduler.
+
+const express = require('express'); 
+const fs = require('fs'); 
+const path = require('path'); 
+const nodemailer = require('nodemailer'); 
+const bodyParser = require('body-parser');
+
+const app = express(); 
+app.use(bodyParser.json()); 
+const PORT = process.env.PORT || 3000; 
+const STORAGE = path.join(__dirname,'jobs.json');
+
+let jobs = [];
+
+function saveJobs(){ 
+  fs.writeFileSync(STORAGE, JSON.stringify(jobs,null,2)); 
+} 
+function loadJobs(){ 
+  if(fs.existsSync(STORAGE)) jobs = JSON.parse(fs.readFileSync(STORAGE)); 
+}
+
+// Configure nodemailer transport (example uses Gmail SMTP). For Gmail you may need an app password or OAuth2. 
+const transporter = nodemailer.createTransport({ 
+  service: 'gmail', 
+  auth: { 
+    user: process.env.EMAIL_USER, // set to sender e.g. youraddress@gmail.com 
+    pass: process.env.EMAIL_PASS  // app password or real password (not recommended) 
+  } 
+});
+
+function scheduleJob(job){ 
+  const delay = new Date(job.sendAt).getTime() - Date.now(); 
+  if(delay <= 0){ // send immediately if time passed 
+    sendEmail(job); 
+    return; 
+  } 
+  job._timeout = setTimeout(()=>{ 
+    sendEmail(job); 
+    job.sent = true; 
+    saveJobs(); 
+  }, delay); 
+}
+
+function sendEmail(job){ 
+  const mail = { 
+    from: process.env.EMAIL_USER, 
+    to: 'muhammadrehanofficial880@gmail.com', 
+    subject: `New TikTok order — ${job.service} x${job.quantity}`, 
+    text: `Order details:
+Video: ${job.video}
+Service: ${job.service}
+Quantity: ${job.quantity}
+Submitted by: ${job.submitter || 'unknown'}
+Submitted at: ${new Date(job.submittedAt).toISOString()}
+Scheduled for: ${new Date(job.sendAt).toISOString()}`
+  }; 
+  transporter.sendMail(mail, (err, info)=>{ 
+    if(err) return console.error('Email error', err); 
+    console.log('Email sent', info.response); 
+  }); 
+}
+
+app.post('/api/submit', (req,res)=>{ 
+  const { video, service, quantity, submitter } = req.body || {}; 
+  if(!video || !service || !quantity) return res.status(400).json({error:'missing fields'}); 
+  const now = Date.now(); 
+  const sendAt = now + 60*60*1000; // +1 hour 
+  const job = { id: Date.now()+Math.random(), video, service, quantity, submitter, submittedAt: now, sendAt }; 
+  jobs.push(job); 
+  saveJobs(); 
+  scheduleJob(job); 
+  res.json({ok:true, scheduledFor: new Date(sendAt).toISOString()}); 
+});
+
+app.get('/api/status', (req,res)=>{ 
+  res.json(jobs.map(j=>({id:j.id,video:j.video,service:j.service,quantity:j.quantity,submittedAt:j.submittedAt,sendAt:j.sendAt,sent:!!j.sent}))); 
+});
+
+// load previous jobs and schedule remaining 
+loadJobs(); 
+jobs.forEach(j=>{ 
+  if(!j.sent) scheduleJob(j); 
+});
+
+app.listen(PORT, ()=>console.log('Server running on',PORT));
+
+/* Run instructions:
+
+1. Create a folder, put this server.js inside.
+
+2. Run: npm init -y
+
+3. npm install express body-parser nodemailer
+
+4. Set environment variables for EMAIL_USER and EMAIL_PASS. For example (Linux/macOS): export EMAIL_USER='you@gmail.com' export EMAIL_PASS='your_app_password' Then run: node server.js
+
+5. In the HTML file (this page) change the fetch url if the server runs on a remote host.
+
+Note about Gmail: Using regular Gmail/Google account may require creating an App Password or using an email service that accepts SMTP credentials. Be careful with credentials — do not commit them to public repos. */
+        </pre>
+      </details>
+
+    </section>
+  </div>
+  <script>
+    const form = document.getElementById('orderForm');
+    const log = document.getElementById('log');
+    const sendNow = document.getElementById('sendNow');
+
+    function appendLog(msg,cls){ 
+      const d = document.createElement('div'); 
+      d.textContent = msg; 
+      if(cls) d.className = cls; 
+      log.prepend(d); 
+    }
+
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const data = {
+        video: form.video.value.trim(),
+        service: form.service.value,
+        quantity: Number(form.quantity.value),
+        submitter: form.email.value.trim() || ''
+      };
+      if(!data.video || !data.service || !data.quantity){ appendLog('Please fill all required fields','danger'); return; }
+
+      // Show user the scheduled time locally
+      const scheduled = new Date(Date.now() + 60*60*1000);
+      appendLog(`Order scheduled for: ${scheduled.toLocaleString()}`, 'success');
+
+      // Try to POST to backend. If no backend available, tell user to run server.
+      try{
+        const resp = await fetch('/api/submit', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify(data)
+        });
+        if(resp.ok){
+          const j = await resp.json(); 
+          appendLog('Server accepted job — will email at: '+ new Date(j.scheduledFor).toLocaleString(),'success');
+        }
+        else {
+          const t = await resp.text(); 
+          appendLog('Server error or no backend: '+t,'danger');
+        }
+      }catch(err){
+        appendLog('Could not reach server. Use the fallback "Send Immediate Email" button or run the provided server to enable scheduled emails.','danger');
+      }
+
+      // Save local copy so user can see queued items in browser storage
+      const queue = JSON.parse(localStorage.getItem('localQueue')||'[]');
+      queue.unshift({ ...data, scheduledAt: scheduled.toISOString(), createdAt: new Date().toISOString() });
+      localStorage.setItem('localQueue', JSON.stringify(queue));
+    });
+
+    sendNow.addEventListener('click', ()=>{
+      const video = form.video.value.trim();
+      const service = form.service.value;
+      const quantity = form.quantity.value;
+      const submitter = form.email.value.trim() || 'no-reply';
+      if(!video || !service || !quantity){ 
+        appendLog('Please fill fields before sending immediate email','danger'); 
+        return; 
+      }
+      // Make a mailto link — note: length limits and user must have a mail client
+      const to = 'muhammadrehanofficial880@gmail.com';
+      const subject = encodeURIComponent(`New TikTok order — ${service} x${quantity}`);
+      const body = encodeURIComponent(`Video: ${video}
+Service: ${service}
+Quantity: ${quantity}
+Submitted by: ${submitter}
+Submitted at: ${new Date().toLocaleString()}`);
+      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+    });
+
+    // show any local queued items
+    (function showLocal(){
+      const q = JSON.parse(localStorage.getItem('localQueue')||'[]');
+      if(q.length===0) return;
+      appendLog('Local queue items (not emailed):','');
+      q.slice(0,5).forEach(it=> 
+        appendLog(`${it.service} x${it.quantity} -> scheduled ${new Date(it.scheduledAt).toLocaleString()} (created ${new Date(it.createdAt).toLocaleString()})`)
+      );
+    })();
+  </script>
+</body>
+</html>
